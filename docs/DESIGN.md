@@ -12,7 +12,7 @@ A visual novel maker for one teen artist's iPad. The scene builds itself while t
 3. **Something good in five minutes.** Starter characters, places, themes, music and sounds mean a story works before anything is imported.
 4. **Nothing gets lost.** It saves by itself, undo always works, and a backup is one tap.
 
-**Not in this version:** drawing tools, AI, accounts, online gallery or links, scores, variables or conditions, inventory, animation timeline, voice recording, phone layout, several people editing.
+**Not in this version:** drawing tools, AI, accounts, online gallery or links, scores, variables or conditions, inventory, animation timeline, voice recording, several people editing.
 
 **Why not a rival?** Similar makers exist and could copy features quickly. The reason to use this one is pillar 1, so when time is short, spend it on importing and the text box, not on extra story features.
 
@@ -54,10 +54,11 @@ Files are stored separately as `{ storyId, id, mime, data: Blob }`. In `text`, `
 
 ## 4. How a story plays
 - Start at `start`, line 0. `place`, `music`, `effect`, `enter` and `leave` happen at once and play moves on. `say` and `choice` wait for a tap.
-- **A speaker walks on by themselves.** If a `say` line's character isn't on stage, they enter. A new mood swaps the picture. Up to 4 on stage; a fifth pushes off whoever spoke longest ago.
+- **A speaker walks on by themselves.** If a `say` line's character isn't on stage, they enter. A new mood swaps the picture. Up to 4 on stage; a fifth pushes off whoever spoke (or entered) longest ago.
 - **Positions are automatic**, in the order they entered: 1 = 50%; 2 = 27, 73%; 3 = 20, 50, 80%; 4 = 14, 38, 62, 86%. Feet sit on the bottom edge of the stage. Whoever isn't speaking is slightly darker.
 - **A choice** keeps the last text box on screen and shows its buttons. Picking one starts that path at line 0.
 - **When a path runs out of lines:** `back` (the default) continues on the line after the choice that led into it, so paths join up again with no extra work. `end` shows The End. `goTo` starts another path. The `start` path ending means The End.
+- **A path reached only by `goTo`** has no choice to go back to, so its `back` means The End, and its preview starts on an empty stage. If a choice does lead into the path, `back` goes to after that choice, however play got there.
 - An `end` line shows The End anywhere.
 - A `goTo` loop with nothing to tap in it must not freeze the app: after 200 lines without a pause, show The End.
 - Missing things never crash: an unknown character speaks as the narrator, an unknown picture shows nothing.
@@ -122,14 +123,15 @@ One set of settings for the whole story, edited in the Text box tab with the liv
 | Box | color, second color (fades between them), see-through 0 to 100, round corners, pattern (none, dots, stripes, grid, paper lines, stars) and its color, shadow, position (bottom, middle, top), width, height |
 | Border | none, line, dashed, dotted, double, sketchy, **own drawing**; thickness; color |
 | Words | font, size, color, outline color, line-up (left, center), speed, own font file |
-| Name tag | tab, pill, plain, hidden; color: the character's own or one fixed color; text color |
+| Name tag | paper (the default: slides along the box and points at the speaker), tab, pill, plain, hidden; color: the character's own or one fixed color; text color |
 | Choices | same as the box, or own color and text color |
+| Characters | white paper edge and shadow on or off (`cutout`), for art that looks better without it |
 | Talking sound | silent, soft, beep, typewriter, bubbles; pitch comes from each character's Voice |
 
 - **Own border drawing** goes through §6 (a transparent or cut-out picture), then stretches over the box on top of its color. Text padding grows so words don't touch the drawing. The help text gives a good size: 2400 × 600, with the middle left empty.
 - **Own box drawing** works the same but sits behind the words in place of the color.
 - **Long text** shrinks in two steps (over 160 characters to 85%, over 260 to 70%), then the box grows up to 70% of the stage.
-- **Themes to ship (10):** Storybook, Midnight, Pixel, Comic, Notebook, Sakura, Haunted, Clear, Shrine (vermilion edge, warm white), Terminal (green on black).
+- **Themes to ship (10):** Storybook (the hand-cut paper look from Prompt 1, and the default), Midnight, Pixel, Comic, Notebook, Sakura, Haunted, Clear, Shrine (vermilion edge, warm white), Terminal (green on black).
 - **Fonts to ship (10):** Zen Kaku Gothic New, Klee One, DotGothic16, Bangers, Yomogi, Patrick Hand, Fredoka, Creepster, Special Elite, Kiwi Maru. All are free to bundle (OFL or Apache). Install them from `@fontsource/*` and include only the `latin` and `latin-ext` files at the weights used, to stay small. Japanese text falls back to the iPad's own Japanese font.
 
 ## 8. Sound

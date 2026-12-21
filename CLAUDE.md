@@ -3,12 +3,12 @@
 Working title. Read this file first in every chat, then the sections the prompt names.
 
 ## What this is
-A visual novel maker for the iPad. The main user is a teen artist who draws in **Procreate**. They import their characters and backgrounds, write the story as if texting, let it branch, style the text box until it looks like their own art, then share it. There is no drawing inside the app. Full spec: `docs/DESIGN.md`. Look and layout: `docs/UI.md` and `docs/mockup/`. If the spec and a prompt disagree, ask me.
+A visual novel maker for the iPad. The main user is a teen artist who draws in **Procreate**. They import their characters and backgrounds, write the story as if texting, let it branch, style the text box until it looks like their own art, then share it. There is no drawing inside the app. Full spec: `docs/DESIGN.md`. Look and layout: `docs/UI.md` (the papercraft theme is §1) and `docs/mockup/`. If the spec and a prompt disagree, ask me.
 
 ## Targets
 - **A web app**: TypeScript, Vite, Preact. No Unity, no .NET, no server, no accounts, no AI features, no analytics.
 - Built and run locally on my Windows PC in a browser. **The real target is Safari on an iPad**, landscape and portrait, touch first. Nothing may depend on hover, right-click or a keyboard shortcut.
-- Not a phone app in this version. It must not break on a phone, but don't design for one.
+- **Two sizes: tablet and phone.** The iPad is the main one and gets designed first. A phone gets its own simpler sizes (`docs/UI.md` §4) so nothing is cramped or cut off. Check both.
 - **Art never leaves the iPad** unless the user presses Share or Back up. No uploads, and no request to any other host while the app is running. Fonts ship inside the app.
 - Keep it small. Don't add systems the spec doesn't ask for.
 
@@ -53,7 +53,7 @@ After changing anything in `src/player/`, run `npm run player` (or restart `dev`
 - Test the logic in `src/story/`: every edit, path walking, undo, saving and reopening, format upgrades, background removal. Don't write tests for button layout.
 
 ## Progress screenshots
-Every prompt adds its new screens to `scripts/scenes.mjs` and saves shots to `progress/prompt-<#>/`. Look at them before you say you're done: check for overlapping text, cut-off buttons, characters floating above the bottom edge, and pale halos around cut-out drawings.
+Every prompt adds its new screens to `scripts/scenes.mjs` and saves shots to `progress/prompt-<#>/`, at iPad landscape, iPad portrait and phone size. Look at them before you say you're done: check for overlapping text, cut-off buttons, characters floating above the bottom edge, and pale halos around cut-out drawings.
 
 ## Style
 - Short files, clear names, comments only where the reason isn't obvious.
