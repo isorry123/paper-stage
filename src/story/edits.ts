@@ -123,3 +123,6 @@ export const addCharacter = (story: Story, character: Character): Story =>
 /** Puts a place in the story's own list, once. */
 export const addPlace = (story: Story, name: string, pic: PicRef): Story =>
   story.places.some(p => p.pic === pic) ? story : { ...story, places: [...story.places, { id: newId(), name, pic }] };
+
+/** Remembers when the story was last backed up. This isn't a change to the story itself, so `changedAt` stays. */
+export const setBackedUp = (story: Story, at: number): Story => ({ ...story, backedUpAt: at });

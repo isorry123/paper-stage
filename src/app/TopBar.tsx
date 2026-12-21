@@ -1,31 +1,32 @@
 import { useRef, useState } from 'preact/hooks';
 import { setTitle } from '../story/edits';
+import type { SaveState } from './autosave';
 import { keepFocus, useDesk } from './desk';
 import { Icon } from './icons';
+import { TitleField } from './TitleField';
 
 const HOLD = 450;
 /** Phone size, upright. Same rule as in app.css. */
 const onPhone = () => matchMedia('(max-width:599px) and (orientation:portrait)').matches;
 
-export function TitleField({ onDone }: { onDone?: () => void }) {
-  const desk = useDesk(), before = useRef(desk.story.title);
-  return <input class="titlefield" aria-label="Story title" value={desk.story.title} maxLength={80} enterkeyhint="done"
-    ref={el => { if (el && onDone && document.activeElement !== el) { el.focus(); el.select(); } }}
-    onInput={e => { const text = e.currentTarget.value; desk.change(s => setTitle(s, text), 'title'); }}
-    onKeyDown={e => { if (e.key === 'Enter' && !e.isComposing) e.currentTarget.blur(); }}
-    onBlur={() => { if (!desk.story.title.trim()) desk.change(s => setTitle(s, before.current), 'title'); desk.settle(); onDone?.(); }} />;
+/** The open story's title. A whole rename is one undo step. */
+export function StoryTitle({ onDone }: { onDone?: () => void }) {
+  const desk = useDesk();
+  return <TitleField title={desk.story.title} focus={!!onDone} onChange={title => desk.change(s => setTitle(s, title), 'title')} onDone={() => { desk.settle(); onDone?.(); }} />;
 }
+
+export const SAVE_WORDS: Record<SaveState, string> = { saved: 'Saved', saving: 'Saving…', failed: 'Not saved' };
 
 export function TopBar() {
   const desk = useDesk(), [renaming, setRenaming] = useState(false);
   return <header>
-    <button type="button" class="ib" aria-label="Back to your stories" onClick={() => desk.say('Your list of stories is coming soon')}><Icon name="back" /></button>
-    {renaming ? <TitleField onDone={() => setRenaming(false)} />
-      : <button type="button" class="title" aria-label={`${desk.story.title}. Rename`} onClick={() => onPhone() ? desk.set({ sheet: { kind: 'story' } }) : setRenaming(true)}>{desk.story.title}</button>}
-    <small>Not saved yet</small><span class="gap" />
+    <button type="button" class="ib" aria-label="Back to your stories" onClick={() => void desk.leave()}><Icon name="back" /></button>
+    {renaming ? <StoryTitle onDone={() => setRenaming(false)} />
+      : <button type="button" class="title" aria-label={`${desk.story.title}. Rename`} onClick={() => onPhone() ? desk.set({ sheet: { kind: 'story' } }) : setRenaming(true)}>{desk.story.title || 'Untitled story'}</button>}
+    <small>{SAVE_WORDS[desk.autosave.state]}</small><span class="gap" />
     <button type="button" class="ib" aria-label="Undo" disabled={!desk.history.past.length} {...keepFocus} onClick={() => desk.undo()}><Icon name="undo" /></button>
     <button type="button" class="ib" aria-label="Redo" disabled={!desk.history.future.length} {...keepFocus} onClick={() => desk.redo()}><Icon name="redo" /></button>
-    <button type="button" class="tx share" onClick={() => desk.say('Sharing is coming soon')}><Icon name="share" />Share</button>
+    <button type="button" class="tx share" onClick={() => desk.openShare()}><Icon name="share" />Share</button>
     <PlayButton />
   </header>;
 }
