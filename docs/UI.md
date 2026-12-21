@@ -49,6 +49,7 @@ Follow the iPad's light or dark setting. The stage itself never changes with it.
   - Top bar 52px: back, title, undo, redo, Play. "Saved" and Share move into a menu on the title.
   - Stage the full width. In Play, words, name tags and choices are 1.35 times bigger (`--big` in `stage.css`).
   - Tabs, faces, moods and actions scroll sideways. Side margins 8 to 10px. Dialogs fill the screen.
+  - While a line is selected, only its toolbar and the message field show, so the messages get the room.
   - Still 44px touch targets and 16px fields.
 - A phone on its side uses the landscape layout; with the keyboard open, only the messages and the field show.
 

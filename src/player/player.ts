@@ -8,6 +8,8 @@ export interface PlayerOptions {
   file?: FileUrl;
   /** What the close button does. Without it, close goes back to the title. */
   onClose?: () => void;
+  /** Skips the title and plays on from here. */
+  from?: Moment;
 }
 
 const icon = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -42,7 +44,8 @@ export class Player {
     this.muteButton = this.control('Mute', ICONS.loud, () => { Sound.on(); Sound.muted = !Sound.muted; this.drawMute(); });
     this.control('Close', ICONS.close, () => { if (this.options.onClose) this.options.onClose(); else this.title(); });
     this.el.append(this.controls); host.append(this.el);
-    this.drawMute(); this.title();
+    this.drawMute();
+    if (options.from) this.play(options.from); else this.title();
   }
 
   /** Stops the sound and takes the player off the page. */
@@ -55,10 +58,10 @@ export class Player {
     this.showCard('title', this.story.title || 'My story', 'Play', () => this.play());
   }
 
-  private play(): void {
+  private play(from: Moment = begin(this.story)): void {
     Sound.on(); Sound.volumes(this.story.volume); // has to happen inside the tap
     this.past = [];
-    this.go(begin(this.story));
+    this.go(from);
   }
 
   /** Moves on to the next pause. */
