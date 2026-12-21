@@ -1,21 +1,18 @@
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Sound } from '../starter/sound.js';
 import { addPlace, editLine, setAfter } from '../story/edits';
 import { outline, pathName, pathSummary } from '../story/outline';
 import type { Line } from '../story/types';
+import { BackUp } from './BackUp';
 import { useDesk, type NewLine } from './desk';
+import { Dialog as PaperDialog } from './Dialog';
 import { Icon } from './icons';
 import { PlaceGrid, StarterCast } from './Panels';
-import { TitleField } from './TopBar';
+import { SAVE_WORDS, StoryTitle } from './TopBar';
 
-/** A paper dialog. The browser's own <dialog> keeps focus inside and gives it back afterwards. */
 function Dialog({ title, children }: { title: string; children: ComponentChildren }) {
-  const desk = useDesk(), box = useRef<HTMLDialogElement>(null), close = () => desk.set({ sheet: null });
-  useLayoutEffect(() => { const el = box.current!; el.showModal(); return () => el.close(); }, []);
-  return <dialog ref={box} aria-label={title} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
-    <div class="sheet" tabIndex={-1} autofocus><div class="sheethead"><h1>{title}</h1><button type="button" class="ib" aria-label="Close" onClick={close}><Icon name="close" /></button></div><div class="pan">{children}</div></div>
-  </dialog>;
+  const desk = useDesk();
+  return <PaperDialog title={title} onClose={() => desk.set({ sheet: null })}>{children}</PaperDialog>;
 }
 
 export function Sheets() {
@@ -26,6 +23,7 @@ export function Sheets() {
     case 'character': return <CharacterSheet />;
     case 'goto': return <GoToSheet />;
     case 'story': return <StorySheet />;
+    case 'share': return <ShareSheet />;
     default: return null;
   }
 }
@@ -70,6 +68,9 @@ function GoToSheet() {
 /** Phone size only: what doesn't fit in the top bar. */
 const StorySheet = () => {
   const desk = useDesk();
-  return <Dialog title="Your story"><h2>Title</h2><TitleField /><p class="hint">Not saved yet. Saving is coming soon.</p>
-    <button type="button" class="tx wide" onClick={() => { desk.set({ sheet: null }); desk.say('Sharing is coming soon'); }}><Icon name="share" />Share</button></Dialog>;
+  return <Dialog title="Your story"><h2>Title</h2><StoryTitle /><h2>{SAVE_WORDS[desk.autosave.state]}</h2><p class="hint">Your story saves by itself on this device.</p><BackUpHere /></Dialog>;
 };
+
+const ShareSheet = () => <Dialog title="Share"><NotSaving /><h2>Back up to edit</h2><BackUpHere /><h2>Share to play</h2><p class="hint">Coming soon: a file your friends can play.</p></Dialog>;
+const NotSaving = () => useDesk().autosave.state === 'failed' ? <p><b>This story isn’t saving on this device.</b> It may be out of space. Back it up before you leave, so nothing is lost.</p> : null;
+const BackUpHere = () => { const desk = useDesk(); return <BackUp story={desk.story} onDone={at => desk.backedUp(at)} />; };

@@ -2,14 +2,15 @@ import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 import { Sound } from '../starter/sound.js';
 import * as edit from '../story/edits';
-import { commit, newHistory, redo, settle, undo, type History } from '../story/history';
+import { commit, everyStep, newHistory, redo, settle, undo, type History } from '../story/history';
 import { newId, type Id, type Line, type SayLine, type Story } from '../story/types';
 import { momentAt, sceneAt, type Moment, type Scene } from '../story/walk';
+import { Autosave } from './autosave';
 
 export type Tab = 'write' | 'cast' | 'places' | 'sound' | 'textbox' | 'paths';
 export type NewLine = Line extends infer L ? L extends Line ? Omit<L, 'id'> : never : never;
 /** Which picker is open. `line` is set when it changes a line instead of adding one. */
-export type Sheet = { kind: 'place' | 'sound'; line?: Line } | { kind: 'character' } | { kind: 'goto' } | { kind: 'story' };
+export type Sheet = { kind: 'place' | 'sound'; line?: Line } | { kind: 'character' } | { kind: 'goto' } | { kind: 'story' } | { kind: 'share' };
 /** The message field. It keeps its own text, so drawing the screen again never disturbs typing. */
 export interface Field { get(): string; set(text: string): void; focus(): void }
 
@@ -41,8 +42,11 @@ export class Desk {
   field: Field | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(story: Story, private redraw: () => void) {
+  readonly autosave: Autosave;
+
+  constructor(story: Story, private redraw: () => void, write: (story: Story) => Promise<void>, private onLeave: () => void) {
     this.history = newHistory(story);
+    this.autosave = new Autosave(write, redraw);
     this.path = story.start;
     this.speaker = story.cast[0]?.id ?? null;
     this.mood = this.currentMood(this.speaker);
@@ -66,6 +70,7 @@ export class Desk {
     const next = make(this.story);
     if (next === this.story) return false;
     this.history = commit(this.history, { ...next, changedAt: Date.now() }, field);
+    this.autosave.queue(this.story);
     this.toast = null; this.redraw();
     return true;
   }
@@ -190,7 +195,10 @@ export class Desk {
   /** Undo and redo go to the path that changed, so nothing happens out of sight. */
   private travel(way: (h: History) => History): void {
     this.stopEditing();
-    const before = this.story; this.history = way(this.history);
+    const before = this.story, after = way(this.history); if (after === this.history) return;
+    // Undoing is a change too: without a new time, the story would look the same as its last backup.
+    this.history = { ...after, now: { ...after.now, changedAt: Date.now() } };
+    this.autosave.queue(this.story);
     const now = this.story, same = (id: Id) => before.paths[id] === now.paths[id];
     const missing = !Object.hasOwn(now.paths, this.path);
     if (missing || same(this.path)) {
@@ -206,6 +214,20 @@ export class Desk {
   say(text: string, undo = false): void {
     clearTimeout(this.toastTimer); this.toast = { text, undo }; this.redraw();
     this.toastTimer = setTimeout(() => { this.toast = null; this.redraw(); }, TOAST_TIME);
+  }
+
+  // ---- saving ----
+
+  openShare(): void { this.finishEditing(); this.set({ sheet: { kind: 'share' } }); }
+  backedUp(at: number): void {
+    this.history = everyStep(this.history, s => edit.setBackedUp(s, at));
+    this.autosave.queue(this.story); this.sheet = null; this.say('Backed up');
+  }
+  /** Back to the stories, once this one is safe. */
+  async leave(): Promise<void> {
+    this.finishEditing();
+    if (await this.autosave.flush() || (this.story.backedUpAt ?? 0) >= this.story.changedAt) { this.onLeave(); return; }
+    this.openShare(); // it says why
   }
 
   /** Has to be called inside a tap, or iPads stay silent. */

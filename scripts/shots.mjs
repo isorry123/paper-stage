@@ -15,7 +15,7 @@ for (const s of scenes.filter(s => !only || s.name === only)) for (const [shape,
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  try { await page.goto(url); await s.run(page); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${s.name}-${shape}.png` }); }
+  try { await page.goto(url); await page.locator('.card1').first().waitFor(); if (!s.home) { await page.locator('.coverbutton').first().click(); await page.locator('.set').waitFor(); } await s.run(page); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${s.name}-${shape}.png` }); }
   catch (e) { errors.push(String(e.message).split('\n')[0]); }
   if (errors.length) { failed++; console.log(`FAIL ${s.name} ${shape}: ${errors.slice(0, 3).join(' | ')}`); }
   await ctx.close();

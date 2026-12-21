@@ -18,6 +18,7 @@ export function StageView() {
 
   return <main class="set">
     <div class="fit" ref={host} />
+    {desk.autosave.state === 'failed' && <div class="toast unsaved" role="alert"><span>This story isn’t saving. Back it up to keep it safe.</span><button type="button" onClick={() => desk.openShare()}>Back up</button></div>}
     {desk.toast && <div class="toast" role="status"><span>{desk.toast.text}</span>{desk.toast.undo && <button type="button" onClick={() => desk.undo()}>Undo</button>}</div>}
   </main>;
 }

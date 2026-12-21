@@ -27,3 +27,6 @@ export function redo(h: History): History {
   const [now, ...future] = h.future;
   return now ? { now, past: [...h.past, h.now], future } : h;
 }
+/** Changes every step the same way, for things undo shouldn't take back. */
+export const everyStep = (h: History, change: (story: Story) => Story): History =>
+  ({ ...h, now: change(h.now), past: h.past.map(change), future: h.future.map(change) });

@@ -48,7 +48,8 @@ header :focus-visible{outline-color:var(--fork)}
 .fit .st:has(.chs button) .box .nx:after{visibility:hidden}
 .toast{position:absolute;left:50%;bottom:30px;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 56px);min-height:48px;padding:2px 6px 2px 16px;font-weight:700;font-size:15px;color:#fff;background:#2b2440;border:3px solid #fff;border-radius:var(--cut);box-shadow:0 4px 0 #0006}
 .toast span{padding:6px 10px 6px 0}
-.toast button{min-height:44px;padding:0 12px;color:var(--fork);font:400 17px var(--title)}
+.toast button{flex:none;min-height:44px;padding:0 12px;color:var(--fork);font:400 17px var(--title)}
+.toast.unsaved{top:20px;bottom:auto;background:var(--accent-deep);--accent-deep:#b52b35}
 .playing{position:fixed;inset:0;z-index:10}
 
 /* ---- panel and tabs ---- */
@@ -176,7 +177,7 @@ dialog:not([open]){display:none}
 .sheet:focus{outline:0}
 .sheethead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px 16px}
 .sheethead h1{font:400 23px/1.2 var(--title)}
-.wide{width:100%}
+.wide{width:100%;rotate:none}
 
 /* ---- upright: stage on top, panel below ---- */
 @media(orientation:portrait){
