@@ -136,14 +136,25 @@ export function pick(moment: Moment, option: number): Moment {
   return { scene: { ...moment.scene, choice: null }, next: { path: chosen.path, line: 0 }, returns: [...moment.returns, moment.next] };
 }
 
-/** The scene at a line, or at the end of the path if no line is given. Replays only the choices that lead there. */
-export function sceneAt(story: Story, pathId: Id, lineId?: Id): Scene {
+/** The scene after the first `count` lines of a path. Replays only the choices that lead there. */
+function replay(story: Story, pathId: Id, count: number): Scene {
   let scene = emptyScene;
   for (const { path, line } of chainTo(story, pathId))
     for (const l of pathOf(story, path)!.lines.slice(0, line + 1)) scene = step(story, scene, l);
-  const lines = pathOf(story, pathId)?.lines ?? [];
-  const index = lines.findIndex(l => l.id === lineId);
   scene = { ...scene, choice: null };
-  for (const l of index < 0 ? lines : lines.slice(0, index + 1)) scene = step(story, scene, l);
+  for (const l of (pathOf(story, pathId)?.lines ?? []).slice(0, count)) scene = step(story, scene, l);
   return scene;
+}
+const indexOf = (story: Story, pathId: Id, lineId?: Id) => (pathOf(story, pathId)?.lines ?? []).findIndex(l => l.id === lineId);
+
+/** The scene at a line, or at the end of the path if no line is given. */
+export function sceneAt(story: Story, pathId: Id, lineId?: Id): Scene {
+  const index = indexOf(story, pathId, lineId);
+  return replay(story, pathId, index < 0 ? Infinity : index + 1);
+}
+
+/** Ready to play on from a line, or from the start of the path if no line is given. */
+export function momentAt(story: Story, pathId: Id, lineId?: Id): Moment {
+  const line = Math.max(0, indexOf(story, pathId, lineId));
+  return { scene: replay(story, pathId, line), next: { path: pathId, line }, returns: chainTo(story, pathId).map(after) };
 }

@@ -1,20 +1,11 @@
+import { fixed, moodId, starterCharacter } from './starters';
 import { storybook } from './themes';
-import type { Character, Effect, Id, Line, Path, Story } from './types';
-
-/** Readable ids of the usual length, the same every time. */
-const fixed = (name: string): Id => name.padEnd(10, '0').slice(0, 10);
-
-const MOODS = ['Normal', 'Happy', 'Sad', 'Angry', 'Surprised'];
-const mood = (name: string) => fixed(`m${name.toLowerCase()}`);
-const starter = (key: string, name: string, color: string, voice: number): Character => ({
-  id: fixed(key), name, color, size: 78, flip: false, voice,
-  moods: MOODS.map(m => ({ id: mood(m), name: m, pic: `cast:${key}:${m.toLowerCase()}` })),
-});
+import type { Effect, Line, Path, Story } from './types';
 
 let count = 0;
 const lineId = () => `line${String(++count).padStart(6, '0')}`;
 const say = (key: string, feeling: string, text: string, effect?: Effect): Line =>
-  ({ id: lineId(), type: 'say', who: fixed(key), mood: mood(feeling), text, ...(effect && { effect }) });
+  ({ id: lineId(), type: 'say', who: fixed(key), mood: moodId(feeling), text, ...(effect && { effect }) });
 const tell = (text: string): Line => ({ id: lineId(), type: 'say', who: null, text });
 const place = (key: string): Line => ({ id: lineId(), type: 'place', pic: `place:${key}` });
 const music = (key: string): Line => ({ id: lineId(), type: 'music', sound: `tune:${key}` });
@@ -73,7 +64,7 @@ const paths = [
 
 export const sample: Story = {
   version: 1, id: fixed('lantern'), title: 'The Lantern Thief', changedAt: 0, shape: '4:3',
-  cast: [starter('hana', 'Hana', '#d9508a', 62), starter('mochi', 'Mochi', '#e98a2d', 40), starter('boo', 'Boo', '#8a78d6', 85)],
+  cast: ['hana', 'mochi', 'boo'].map(key => starterCharacter(key, fixed(key))),
   places: [
     { id: fixed('shrine'), name: 'Shrine path', pic: 'place:shrine' },
     { id: fixed('forest'), name: 'Forest', pic: 'place:forest' },
