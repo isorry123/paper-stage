@@ -1,4 +1,4 @@
-// Progress screenshots at iPad size.  npm run shots -- 3   -> progress/prompt-3/*.png
+// Progress screenshots at iPad and phone size.  npm run shots -- 3   -> progress/prompt-3/*.png
 // Start the app first (npm run dev). Scenes live in scripts/scenes.mjs; each prompt adds its own.
 import * as pw from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ const dir = `progress/prompt-${n}`; mkdirSync(dir, { recursive: true });
 const exe = process.env.BROWSER_EXE; // set only to use another browser; WebKit is closest to an iPad
 const browser = await (exe ? pw.chromium : pw.webkit).launch(exe ? { executablePath: exe } : {});
 let failed = 0;
-for (const s of scenes.filter(s => !only || s.name === only)) for (const [shape, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180]]) {
+for (const s of scenes.filter(s => !only || s.name === only)) for (const [shape, width, height] of [['landscape', 1180, 820], ['portrait', 820, 1180], ['phone', 390, 844]]) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
